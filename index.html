@@ -5,281 +5,270 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>形狀裁切工具</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Bebas+Neue&display=swap');
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  :root{
-    --bg:#0e0e10;--surface:#18181c;--surface2:#222228;
-    --accent:#e8ff47;--accent2:#47d4ff;--accent3:#ff7c47;
-    --text:#f0f0ee;--muted:#888;--border:#333;--radius:12px;
-  }
-  body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;}
-  header{width:100%;padding:22px 32px 16px;display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--border);}
-  header h1{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;letter-spacing:3px;color:var(--accent);}
-  header span{color:var(--muted);font-size:.82rem;letter-spacing:1px;}
-  .container{width:100%;max-width:1160px;padding:22px 18px;display:grid;grid-template-columns:1fr 310px;gap:20px;}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Bebas+Neue&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0e0e10;--surface:#18181c;--surface2:#222228;
+  --accent:#e8ff47;--accent2:#47d4ff;--accent3:#ff7c47;--accent4:#b47fff;
+  --text:#f0f0ee;--muted:#888;--border:#333;--radius:12px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;}
+header{width:100%;padding:20px 28px 14px;display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--border);}
+header h1{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:3px;color:var(--accent);}
+header span{color:var(--muted);font-size:.8rem;letter-spacing:1px;}
+.container{width:100%;max-width:1160px;padding:20px 16px;display:grid;grid-template-columns:1fr 300px;gap:18px;}
 
-  /* Upload */
-  .upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:40px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:160px;}
-  .upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:#1c1c20;}
-  .upload-zone svg{opacity:.4;}
-  .upload-zone p{color:var(--muted);font-size:.88rem;}
-  .upload-zone strong{color:var(--accent);cursor:pointer;}
-  #fileInput{display:none;}
+/* Upload */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:36px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:140px;}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:#1c1c20;}
+.upload-zone p{color:var(--muted);font-size:.86rem;}
+.upload-zone strong{color:var(--accent);cursor:pointer;}
+#fileInput{display:none;}
 
-  /* Canvas */
-  .canvas-wrap{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;min-height:340px;}
-  #mainCanvas{max-width:100%;max-height:480px;display:block;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;}
-  .canvas-hint{position:absolute;color:var(--muted);font-size:.72rem;bottom:9px;right:11px;pointer-events:none;}
+/* Canvas */
+.canvas-wrap{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;min-height:340px;}
+#mainCanvas{max-width:100%;max-height:480px;display:block;touch-action:none;user-select:none;-webkit-user-select:none;}
+.canvas-hint{position:absolute;color:var(--muted);font-size:.7rem;bottom:8px;right:10px;pointer-events:none;}
+.drag-mode-bar{display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:10;background:rgba(14,14,16,.88);border:1px solid var(--border);border-radius:20px;padding:3px;gap:2px;backdrop-filter:blur(6px);}
+.drag-mode-bar.visible{display:flex;}
+.dm-btn{padding:5px 12px;border:none;border-radius:16px;font-size:.7rem;font-family:inherit;cursor:pointer;transition:.15s;color:var(--muted);background:transparent;white-space:nowrap;}
+.dm-btn.active{background:var(--accent3);color:#111;font-weight:700;}
+.dm-btn.active.blue{background:var(--accent2);}
+.dm-btn:not(.active):hover{color:var(--text);}
 
-  /* Sidebar */
-  .sidebar{display:flex;flex-direction:column;gap:14px;}
-  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
-  .panel-title{font-size:.66rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+/* Sidebar */
+.sidebar{display:flex;flex-direction:column;gap:13px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px;}
+.panel-title{font-size:.64rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:9px;}
 
-  /* Tabs — only 2 now */
-  .tab-row{display:flex;gap:2px;margin-bottom:12px;background:var(--surface2);border-radius:8px;padding:3px;}
-  .tab-btn{flex:1;padding:7px 4px;background:transparent;border:none;border-radius:6px;color:var(--muted);font-size:.76rem;cursor:pointer;transition:.15s;font-family:inherit;letter-spacing:.5px;}
-  .tab-btn.active{background:var(--surface);color:var(--text);}
-  .tab-btn:hover:not(.active){color:var(--text);}
-  .tab-pane{display:none;}
-  .tab-pane.active{display:block;}
+/* Tabs */
+.tab-row{display:flex;gap:2px;margin-bottom:11px;background:var(--surface2);border-radius:8px;padding:3px;}
+.tab-btn{flex:1;padding:6px 2px;background:transparent;border:none;border-radius:6px;color:var(--muted);font-size:.68rem;cursor:pointer;transition:.15s;font-family:inherit;letter-spacing:.3px;}
+.tab-btn.active{background:var(--surface);color:var(--text);}
+.tab-btn:hover:not(.active){color:var(--text);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
 
-  /* Shape grid */
-  .shape-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
-  .shape-btn{aspect-ratio:1;background:var(--surface2);border:2px solid transparent;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;transition:border-color .15s,background .15s;padding:4px 2px;}
-  .shape-btn:hover{background:#2a2a32;border-color:var(--muted);}
-  .shape-btn.active{border-color:var(--accent);background:#23231a;}
-  .shape-btn span{font-size:.56rem;color:var(--muted);}
-  .shape-btn.active span{color:var(--accent);}
+/* Shape grid */
+.shape-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.shape-btn{aspect-ratio:1;background:var(--surface2);border:2px solid transparent;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;transition:border-color .15s,background .15s;padding:4px 2px;}
+.shape-btn:hover{background:#2a2a32;border-color:var(--muted);}
+.shape-btn.active{border-color:var(--accent);background:#23231a;}
+.shape-btn span{font-size:.54rem;color:var(--muted);}
+.shape-btn.active span{color:var(--accent);}
 
-  /* Diagonal */
-  .dial-preview-wrap{display:flex;align-items:center;justify-content:center;background:var(--surface2);border-radius:8px;padding:8px;margin-bottom:10px;}
-  .angle-display{text-align:center;font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--accent3);letter-spacing:2px;margin-bottom:6px;}
-  .dial-presets{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
-  .preset-btn{padding:4px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:.7rem;cursor:pointer;transition:.15s;font-family:inherit;}
-  .preset-btn:hover{border-color:var(--accent3);color:var(--accent3);}
-  .preset-btn.active{border-color:var(--accent3);color:var(--accent3);background:#231a12;}
-  .keep-row{display:flex;gap:7px;}
-  .keep-btn{flex:1;padding:6px;background:var(--surface2);border:2px solid transparent;border-radius:6px;color:var(--muted);font-size:.73rem;cursor:pointer;transition:.15s;font-family:inherit;}
-  .keep-btn.active{border-color:var(--accent3);color:var(--accent3);background:#231a12;}
-  .keep-btn:hover{border-color:var(--muted);color:var(--text);}
+/* Sliders */
+.slider-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font-size:.74rem;}
+.slider-row label{color:var(--muted);}
+.slider-row output{color:var(--accent);font-weight:700;width:36px;text-align:right;font-size:.74rem;}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--border);border-radius:2px;margin-bottom:9px;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer;}
+input[type=range].orange::-webkit-slider-thumb{background:var(--accent3);}
+input[type=range].blue::-webkit-slider-thumb{background:var(--accent2);}
+input[type=range].purple::-webkit-slider-thumb{background:var(--accent4);}
 
-  /* Sliders */
-  .slider-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font-size:.76rem;}
-  .slider-row label{color:var(--muted);}
-  .slider-row output{color:var(--accent);font-weight:700;width:38px;text-align:right;}
-  input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--border);border-radius:2px;margin-bottom:10px;cursor:pointer;}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer;}
-  input[type=range].orange::-webkit-slider-thumb{background:var(--accent3);}
-  input[type=range].blue::-webkit-slider-thumb{background:var(--accent2);}
+/* Inline fade */
+.fade-section{border-top:1px solid var(--border);margin-top:9px;padding-top:9px;}
+.fade-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.fade-header-label{font-size:.64rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.fade-pill{display:flex;align-items:center;gap:5px;font-size:.7rem;color:var(--muted);}
+.toggle{position:relative;width:30px;height:17px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-track{position:absolute;inset:0;background:var(--border);border-radius:9px;cursor:pointer;transition:.2s;}
+.toggle input:checked+.toggle-track{background:var(--accent2);}
+.toggle-track::after{content:'';position:absolute;left:2px;top:1.5px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s;}
+.toggle input:checked+.toggle-track::after{transform:translateX(13px);}
+.fade-body{display:none;}
+.fade-body.open{display:block;}
+.fade-dir-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:9px;}
+.fdb{padding:4px 1px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:.62rem;cursor:pointer;transition:.15s;text-align:center;font-family:inherit;}
+.fdb:hover{border-color:var(--accent2);color:var(--accent2);}
+.fdb.active{border-color:var(--accent2);color:var(--accent2);background:#121c23;}
 
-  /* Inline fade section (inside each tab) */
-  .fade-section{border-top:1px solid var(--border);margin-top:10px;padding-top:10px;}
-  .fade-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;cursor:pointer;}
-  .fade-header-label{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
-  .fade-toggle-pill{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);}
-  .toggle{position:relative;width:32px;height:18px;flex-shrink:0;}
-  .toggle input{opacity:0;width:0;height:0;position:absolute;}
-  .toggle-track{position:absolute;inset:0;background:var(--border);border-radius:9px;cursor:pointer;transition:.2s;}
-  .toggle input:checked+.toggle-track{background:var(--accent2);}
-  .toggle-track::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s;}
-  .toggle input:checked+.toggle-track::after{transform:translateX(14px);}
-  .fade-body{display:none;}
-  .fade-body.open{display:block;}
+/* Presets */
+.preset-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;}
+.preset-btn{padding:4px 7px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:.68rem;cursor:pointer;transition:.15s;font-family:inherit;}
+.preset-btn:hover{border-color:var(--accent3);color:var(--accent3);}
+.preset-btn.active{border-color:var(--accent3);color:var(--accent3);background:#231a12;}
 
-  /* Fade dir — only for shape mode */
-  .fade-dir-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px;}
-  .fade-dir-btn{padding:5px 2px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:.65rem;cursor:pointer;transition:.15s;text-align:center;font-family:inherit;}
-  .fade-dir-btn:hover{border-color:var(--accent2);color:var(--accent2);}
-  .fade-dir-btn.active{border-color:var(--accent2);color:var(--accent2);background:#121c23;}
+/* Keep btns */
+.keep-row{display:flex;gap:6px;}
+.keep-btn{flex:1;padding:6px;background:var(--surface2);border:2px solid transparent;border-radius:6px;color:var(--muted);font-size:.7rem;cursor:pointer;transition:.15s;font-family:inherit;}
+.keep-btn.active{border-color:var(--accent3);color:var(--accent3);background:#231a12;}
 
-  /* Colors */
-  .color-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
-  .color-swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .15s,transform .1s;}
-  .color-swatch:hover,.color-swatch.active{border-color:var(--text);transform:scale(1.15);}
-  .color-swatch.transparent-swatch{background:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0);background-size:10px 10px;}
-  #bgColorPicker{display:none;}
-  .custom-color-btn{width:24px;height:24px;border-radius:50%;border:2px dashed var(--muted);background:none;cursor:pointer;font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:.15s;}
-  .custom-color-btn:hover{border-color:var(--accent);color:var(--accent);}
+/* Colors */
+.color-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;}
+.color-swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .15s,transform .1s;}
+.color-swatch:hover,.color-swatch.active{border-color:var(--text);transform:scale(1.15);}
+.color-swatch.ts{background:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0);background-size:9px 9px;}
+#bgColorPicker{display:none;}
+.ccb{width:22px;height:22px;border-radius:50%;border:2px dashed var(--muted);background:none;cursor:pointer;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:.15s;}
+.ccb:hover{border-color:var(--accent);color:var(--accent);}
 
-  /* Position panel */
-  .reset-btn{font-size:.66rem;letter-spacing:1px;padding:3px 9px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--muted);cursor:pointer;font-family:inherit;transition:.15s;}
-  .reset-btn:hover{border-color:var(--accent);color:var(--accent);}
-  .gesture-hint{background:var(--surface2);border-radius:7px;padding:8px 11px;font-size:.72rem;color:var(--muted);line-height:1.9;}
-  .gesture-hint span{color:var(--text);}
+/* Format / Download */
+.fmt-row{display:flex;gap:5px;}
+.fmt-btn{flex:1;padding:6px;background:var(--surface2);border:2px solid transparent;border-radius:6px;color:var(--muted);font-size:.7rem;cursor:pointer;transition:.15s;font-family:inherit;}
+.fmt-btn.active{border-color:var(--accent2);color:var(--accent2);}
+.dl-btn{width:100%;padding:12px;border-radius:var(--radius);background:var(--accent);color:#111;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px;border:none;cursor:pointer;transition:opacity .15s,transform .1s;}
+.dl-btn:hover{opacity:.85;transform:translateY(-1px);}
+.dl-btn:disabled{opacity:.3;cursor:default;transform:none;}
+.reset-btn{font-size:.64rem;padding:3px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--muted);cursor:pointer;font-family:inherit;transition:.15s;}
+.reset-btn:hover{border-color:var(--accent);color:var(--accent);}
+.gesture-hint{background:var(--surface2);border-radius:7px;padding:7px 10px;font-size:.7rem;color:var(--muted);line-height:1.85;}
+.gesture-hint span{color:var(--text);}
 
-  /* Format / Download */
-  .fmt-row{display:flex;gap:6px;}
-  .fmt-btn{flex:1;padding:6px;background:var(--surface2);border:2px solid transparent;border-radius:6px;color:var(--muted);font-size:.73rem;cursor:pointer;transition:.15s;letter-spacing:1px;font-family:inherit;}
-  .fmt-btn.active{border-color:var(--accent2);color:var(--accent2);}
-  .fmt-btn:hover{border-color:var(--muted);color:var(--text);}
+/* Blinds preview */
+.blinds-preview-mini{width:100%;height:60px;border-radius:6px;background:var(--surface2);overflow:hidden;margin-bottom:10px;}
 
-  /* Download area */
-  .dl-btn{width:100%;padding:13px;border-radius:var(--radius);background:var(--accent);color:#111;font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:2px;border:none;cursor:pointer;transition:opacity .15s,transform .1s;}
-  .dl-btn:hover{opacity:.85;transform:translateY(-1px);}
-  .dl-btn:disabled{opacity:.3;cursor:default;transform:none;}
+/* Download modal */
+.dl-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;}
+.dl-modal.open{display:flex;}
+.dl-modal img{max-width:min(88vw,480px);max-height:58vh;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.6);}
+.dl-modal-tip{color:var(--text);font-size:.86rem;text-align:center;line-height:1.6;opacity:.82;}
+.dl-modal-close{padding:9px 26px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:inherit;font-size:.86rem;cursor:pointer;transition:.15s;}
+.dl-modal-close:hover{border-color:var(--accent);color:var(--accent);}
 
-  /* Preview modal for download */
-  .dl-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;}
-  .dl-modal.open{display:flex;}
-  .dl-modal img{max-width:min(90vw,500px);max-height:60vh;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.6);}
-  .dl-modal-tip{color:var(--text);font-size:.9rem;text-align:center;line-height:1.6;opacity:.85;}
-  .dl-modal-close{padding:10px 28px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:inherit;font-size:.9rem;cursor:pointer;transition:.15s;}
-  .dl-modal-close:hover{border-color:var(--accent);color:var(--accent);}
-  .dl-link{color:var(--accent2);font-size:.85rem;word-break:break-all;text-decoration:underline;cursor:pointer;}
+/* angle display */
+.angle-display{text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--accent3);letter-spacing:2px;margin-bottom:6px;}
 
-  @media(max-width:760px){
-    .container{grid-template-columns:1fr;}
-    header{padding:16px 18px;}
-    header h1{font-size:1.9rem;}
-  }
-
-  /* Drag mode toggle (shown above canvas when diagonal active) */
-  .drag-mode-bar{display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:10;background:rgba(14,14,16,.82);border:1px solid var(--border);border-radius:20px;padding:3px;display:none;gap:2px;backdrop-filter:blur(6px);}
-  .drag-mode-bar.visible{display:flex;}
-  .dm-btn{padding:5px 14px;border:none;border-radius:16px;font-size:.72rem;font-family:inherit;cursor:pointer;transition:.15s;color:var(--muted);background:transparent;white-space:nowrap;}
-  .dm-btn.active{background:var(--accent3);color:#111;font-weight:700;}
-  .dm-btn:not(.active):hover{color:var(--text);}
-
-  /* hint label inside canvas */
-  #canvasHintDiag{display:none;position:absolute;bottom:9px;left:11px;font-size:.7rem;color:var(--accent3);pointer-events:none;opacity:.8;}
+@media(max-width:760px){
+  .container{grid-template-columns:1fr;}
+  header{padding:14px 16px;}
+  header h1{font-size:1.8rem;}
+}
 </style>
 </head>
 <body>
-
 <header>
   <h1>SHAPE CROP</h1>
-  <span>照片形狀裁切工具</span>
+  <span>照片裁切工具</span>
 </header>
 
 <div class="container">
   <div style="display:flex;flex-direction:column;gap:16px;">
     <div class="upload-zone" id="uploadZone">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.4" opacity=".4">
         <rect x="3" y="3" width="18" height="18" rx="3"/>
         <path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5"/>
       </svg>
       <p>拖曳圖片到此，或 <strong onclick="document.getElementById('fileInput').click()">點擊上傳</strong></p>
-      <p>支援 JPG、PNG、GIF、WEBP</p>
+      <p style="font-size:.78rem;">JPG · PNG · GIF · WEBP</p>
       <input type="file" id="fileInput" accept="image/*">
     </div>
     <div class="canvas-wrap" id="canvasWrap" style="display:none;">
       <div class="drag-mode-bar" id="dragModeBar">
         <button class="dm-btn active" id="dmImg">📷 移動圖片</button>
-        <button class="dm-btn" id="dmLine">✂️ 移動斜線</button>
+        <button class="dm-btn" id="dmShape" style="display:none;">⬟ 移動形狀</button>
+        <button class="dm-btn" id="dmLine" style="display:none;">✂️ 移動斜線</button>
       </div>
       <canvas id="mainCanvas"></canvas>
-      <div class="canvas-hint" id="canvasHintImg">單指拖曳移動 · 雙指縮放</div>
-      <div id="canvasHintDiag">拖曳移動斜切線位置</div>
+      <div class="canvas-hint" id="chImg">單指拖曳移動 · 雙指/滾輪縮放</div>
+      <div class="canvas-hint" id="chDiag" style="display:none;color:var(--accent3)">拖曳移動斜切線位置</div>
     </div>
   </div>
 
   <div class="sidebar">
-
-    <!-- ── Main tab panel ── -->
     <div class="panel">
       <div class="tab-row">
-        <button class="tab-btn active" data-tab="shapes">形狀裁切</button>
-        <button class="tab-btn" data-tab="diagonal">斜線裁切</button>
+        <button class="tab-btn active" data-tab="shapes">形狀</button>
+        <button class="tab-btn" data-tab="diagonal">斜切</button>
+        <button class="tab-btn" data-tab="blinds">百葉窗</button>
       </div>
 
-      <!-- ── SHAPES tab ── -->
+      <!-- ══ SHAPES TAB ══ -->
       <div class="tab-pane active" id="tab-shapes">
         <div class="shape-grid" id="shapeGrid"></div>
+        <div class="slider-row" style="margin-top:10px;">
+          <label>形狀大小</label><output id="shapeSzOut" style="color:var(--accent)">100%</output>
+        </div>
+        <input type="range" id="shapeSzSlider" min="20" max="160" value="100">
 
-        <!-- Inline fade for shape mode -->
         <div class="fade-section">
-          <div class="fade-header" id="shapeFadeHeader">
+          <div class="fade-header">
             <span class="fade-header-label">邊緣淡化</span>
-            <div class="fade-toggle-pill">
+            <div class="fade-pill">
               <span id="shapeFadeLabel">關閉</span>
-              <label class="toggle">
-                <input type="checkbox" id="shapeFadeToggle">
-                <span class="toggle-track"></span>
-              </label>
+              <label class="toggle"><input type="checkbox" id="shapeFadeToggle"><span class="toggle-track"></span></label>
             </div>
           </div>
           <div class="fade-body" id="shapeFadeBody">
-            <div class="panel-title" style="margin-bottom:7px;">方向</div>
             <div class="fade-dir-grid">
-              <button class="fade-dir-btn active" data-fade="all">⬡ 全方向</button>
-              <button class="fade-dir-btn" data-fade="top">↑ 上</button>
-              <button class="fade-dir-btn" data-fade="bottom">↓ 下</button>
-              <button class="fade-dir-btn" data-fade="left">← 左</button>
-              <button class="fade-dir-btn" data-fade="right">→ 右</button>
-              <button class="fade-dir-btn" data-fade="lr">↔ 左右</button>
-              <button class="fade-dir-btn" data-fade="tb">↕ 上下</button>
-              <button class="fade-dir-btn" data-fade="diag-tl">↘ 左上</button>
-              <button class="fade-dir-btn" data-fade="diag-tr">↙ 右上</button>
+              <button class="fdb active" data-fade="all">⬡ 全方向</button>
+              <button class="fdb" data-fade="top">↑ 上</button>
+              <button class="fdb" data-fade="bottom">↓ 下</button>
+              <button class="fdb" data-fade="left">← 左</button>
+              <button class="fdb" data-fade="right">→ 右</button>
+              <button class="fdb" data-fade="lr">↔ 左右</button>
+              <button class="fdb" data-fade="tb">↕ 上下</button>
+              <button class="fdb" data-fade="diag-tl">↘ 左上</button>
+              <button class="fdb" data-fade="diag-tr">↙ 右上</button>
             </div>
-            <div class="slider-row"><label>淡化範圍</label><output id="sFadeOut" style="color:var(--accent2)">30%</o></div>
+            <div class="slider-row"><label>淡化範圍</label><output id="sFadeOut" style="color:var(--accent2)">30%</output></div>
             <input type="range" id="sFadeSlider" class="blue" min="1" max="80" value="30">
-            <div class="slider-row"><label>羽化柔和度</label><output id="sFeatherOut" style="color:var(--accent2)">50%</o></div>
-            <input type="range" id="sFeatherSlider" class="blue" min="0" max="100" value="50">
+            <div class="slider-row"><label>羽化柔和度</label><output id="sFeatherOut" style="color:var(--accent2)">60%</output></div>
+            <input type="range" id="sFeatherSlider" class="blue" min="0" max="100" value="60">
           </div>
         </div>
       </div>
 
-      <!-- ── DIAGONAL tab ── -->
+      <!-- ══ DIAGONAL TAB ══ -->
       <div class="tab-pane" id="tab-diagonal">
-        <div class="dial-preview-wrap">
-          <canvas id="dialPreviewCanvas" width="220" height="110"></canvas>
-        </div>
+        <canvas id="diagPreviewCanvas" width="274" height="100" style="width:100%;border-radius:6px;background:var(--surface2);margin-bottom:9px;display:block;"></canvas>
         <div class="angle-display" id="angleDisplay">45°</div>
-
-        <div class="dial-presets" id="dialPresets">
-          <button class="preset-btn" data-angle="0">0° 水平</button>
+        <div class="preset-row" id="diagPresets">
+          <button class="preset-btn" data-angle="0">0°</button>
           <button class="preset-btn active" data-angle="45">45°</button>
-          <button class="preset-btn" data-angle="90">90° 垂直</button>
+          <button class="preset-btn" data-angle="90">90°</button>
           <button class="preset-btn" data-angle="135">135°</button>
           <button class="preset-btn" data-angle="30">30°</button>
           <button class="preset-btn" data-angle="60">60°</button>
         </div>
-
-        <div class="slider-row">
-          <label>角度</label><output id="angleOut" style="color:var(--accent3)">45°</o>
-        </div>
+        <div class="slider-row"><label>角度</label><output id="angleOut" style="color:var(--accent3)">45°</output></div>
         <input type="range" id="angleSlider" class="orange" min="0" max="179" value="45">
-
-        <div style="font-size:.72rem;color:var(--muted);margin-bottom:10px;line-height:1.6;">💡 在預覽窗格直接拖曳移動斜切線</div>
-        <input type="range" id="posSlider" class="orange" min="5" max="95" value="50" style="display:none;">
-
-        <div class="panel-title" style="margin-bottom:7px;">保留哪一側</div>
-        <div class="keep-row" style="margin-bottom:0;">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:9px;">💡 切換「移動斜線」後在預覽窗格自由拖曳斜切線</div>
+        <div class="panel-title" style="margin-bottom:6px;">保留哪一側</div>
+        <div class="keep-row">
           <button class="keep-btn active" id="keepAbove">▲ 上 / 左</button>
           <button class="keep-btn" id="keepBelow">▼ 下 / 右</button>
         </div>
-
-        <!-- Inline fade for diagonal mode -->
         <div class="fade-section">
-          <div class="fade-header" id="diagFadeHeader">
+          <div class="fade-header">
             <span class="fade-header-label">斜切邊緣淡化</span>
-            <div class="fade-toggle-pill">
+            <div class="fade-pill">
               <span id="diagFadeLabel">關閉</span>
-              <label class="toggle">
-                <input type="checkbox" id="diagFadeToggle">
-                <span class="toggle-track"></span>
-              </label>
+              <label class="toggle"><input type="checkbox" id="diagFadeToggle"><span class="toggle-track"></span></label>
             </div>
           </div>
           <div class="fade-body" id="diagFadeBody">
-            <div style="font-size:.74rem;color:var(--muted);margin-bottom:8px;line-height:1.6;">淡化沿著<strong style="color:var(--text)">斜切線邊緣</strong>套用，從切割線向保留側淡出。</div>
-            <div class="slider-row"><label>淡化範圍</label><output id="dFadeOut" style="color:var(--accent2)">30%</o></div>
+            <div class="slider-row"><label>淡化範圍</label><output id="dFadeOut" style="color:var(--accent2)">30%</output></div>
             <input type="range" id="dFadeSlider" class="blue" min="1" max="80" value="30">
-            <div class="slider-row"><label>羽化柔和度</label><output id="dFeatherOut" style="color:var(--accent2)">50%</o></div>
+            <div class="slider-row"><label>羽化柔和度</label><output id="dFeatherOut" style="color:var(--accent2)">50%</output></div>
             <input type="range" id="dFeatherSlider" class="blue" min="0" max="100" value="50">
           </div>
         </div>
       </div>
+
+      <!-- ══ BLINDS TAB ══ -->
+      <div class="tab-pane" id="tab-blinds">
+        <canvas id="blindsPreviewCanvas" width="274" height="70" style="width:100%;border-radius:6px;background:var(--surface2);margin-bottom:10px;display:block;"></canvas>
+        <div class="slider-row"><label>線條數量</label><output id="blindsCountOut" style="color:var(--accent4)">6</output></div>
+        <input type="range" id="blindsCountSlider" class="purple" min="2" max="30" value="6">
+        <div class="slider-row"><label>不透明寬度</label><output id="blindsWidthOut" style="color:var(--accent4)">50%</output></div>
+        <input type="range" id="blindsWidthSlider" class="purple" min="5" max="95" value="50">
+        <div class="slider-row"><label>角度</label><output id="blindsAngleOut" style="color:var(--accent4)">0°</output></div>
+        <input type="range" id="blindsAngleSlider" class="purple" min="0" max="179" value="0">
+        <div class="slider-row"><label>邊緣羽化</label><output id="blindsFeatherOut" style="color:var(--accent4)">0%</output></div>
+        <input type="range" id="blindsFeatherSlider" class="purple" min="0" max="60" value="0">
+      </div>
     </div>
 
-    <!-- ── Position & zoom ── -->
+    <!-- Position -->
     <div class="panel">
       <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;">
         <span>位置 &amp; 縮放</span>
         <button id="resetBtn" class="reset-btn">重置</button>
       </div>
-      <div class="slider-row" style="margin-top:8px;"><label>縮放</label><output id="scaleOut">100%</o></div>
+      <div class="slider-row" style="margin-top:6px;"><label>縮放</label><output id="scaleOut">100%</output></div>
       <input type="range" id="scaleSlider" min="10" max="300" value="100">
       <div class="gesture-hint">
         <div>👆 <span>單指拖曳</span> — 移動圖片</div>
@@ -288,22 +277,22 @@
       </div>
     </div>
 
-    <!-- ── Background ── -->
+    <!-- Background -->
     <div class="panel">
       <div class="panel-title">背景顏色</div>
       <div class="color-row">
-        <div class="color-swatch transparent-swatch active" data-color="transparent"></div>
-        <div class="color-swatch" style="background:#ffffff" data-color="#ffffff"></div>
-        <div class="color-swatch" style="background:#000000" data-color="#000000"></div>
+        <div class="color-swatch ts active" data-color="transparent"></div>
+        <div class="color-swatch" style="background:#fff" data-color="#ffffff"></div>
+        <div class="color-swatch" style="background:#000" data-color="#000000"></div>
         <div class="color-swatch" style="background:#e8ff47" data-color="#e8ff47"></div>
         <div class="color-swatch" style="background:#47d4ff" data-color="#47d4ff"></div>
         <div class="color-swatch" style="background:#ff6b6b" data-color="#ff6b6b"></div>
-        <button class="custom-color-btn" id="customColorBtn">＋</button>
+        <button class="ccb" id="customColorBtn">＋</button>
         <input type="color" id="bgColorPicker" value="#ff0000">
       </div>
     </div>
 
-    <!-- ── Format ── -->
+    <!-- Format -->
     <div class="panel">
       <div class="panel-title">輸出格式</div>
       <div class="fmt-row">
@@ -317,90 +306,79 @@
   </div>
 </div>
 
-<!-- Download modal -->
 <div class="dl-modal" id="dlModal">
   <img id="dlPreviewImg" src="" alt="預覽">
-  <div class="dl-modal-tip">
-    📱 手機：長按圖片 → 儲存至相片<br>
-    💻 桌機：右鍵圖片 → 另存圖片<br>
-    <span id="dlDirectLink"></span>
-  </div>
+  <div class="dl-modal-tip">📱 手機：長按圖片 → 儲存至相片<br>💻 桌機：右鍵圖片 → 另存圖片</div>
   <button class="dl-modal-close" id="dlModalClose">關閉</button>
 </div>
 
 <canvas id="offscreen" style="display:none;"></canvas>
-
 <script>
-// ═══════════════════════════════════════════════════════════════════════════
-// Shape definitions
-// ═══════════════════════════════════════════════════════════════════════════
-const SHAPES=[
-  {id:'circle',   label:'圓形',   svg:'<circle cx="20" cy="20" r="16"/>'},
-  {id:'ellipse',  label:'橢圓',   svg:'<ellipse cx="20" cy="20" rx="18" ry="11"/>'},
-  {id:'square',   label:'正方形', svg:'<rect x="4" y="4" width="32" height="32"/>'},
-  {id:'rounded',  label:'圓角',   svg:'<rect x="4" y="4" width="32" height="32" rx="9"/>'},
-  {id:'triangle', label:'三角形', svg:'<polygon points="20,3 38,37 2,37"/>'},
-  {id:'star5',    label:'五角星', svg:starSVG(5,18,8)},
-  {id:'star6',    label:'六角星', svg:starSVG(6,18,10)},
-  {id:'heart',    label:'愛心',   svg:'<path d="M20 35 C4 24 2 10 8 7 C12 5 17 8 20 12 C23 8 28 5 32 7 C38 10 36 24 20 35Z"/>'},
-  {id:'diamond',  label:'菱形',   svg:'<polygon points="20,2 38,20 20,38 2,20"/>'},
-  {id:'hexagon',  label:'六邊形', svg:ngonSVG(6,18)},
-  {id:'pentagon', label:'五邊形', svg:ngonSVG(5,18,-Math.PI/2)},
-  {id:'octagon',  label:'八邊形', svg:ngonSVG(8,18,Math.PI/8)},
-  {id:'cross',    label:'十字',   svg:'<rect x="14" y="2" width="12" height="36"/><rect x="2" y="14" width="36" height="12"/>'},
-  {id:'arrow',    label:'箭頭',   svg:'<polygon points="20,2 38,18 28,18 28,38 12,38 12,18 2,18"/>'},
-  {id:'cloud',    label:'雲形',   svg:'<path d="M10 30 Q4 30 4 23 Q4 16 11 16 Q11 9 18 9 Q23 9 25 13 Q27 10 31 10 Q37 10 37 17 Q40 17 40 23 Q40 30 33 30Z"/>'},
-  {id:'ribbon',   label:'緞帶',   svg:'<path d="M20 20 L6 6 Q4 4 6 3 L14 8 Q17 5 20 5 Q23 5 26 8 L34 3 Q36 4 34 6 Z M20 20 L6 34 Q4 36 6 37 L14 32 Q17 35 20 35 Q23 35 26 32 L34 37 Q36 36 34 34 Z"/>'},
+// ════════════════════════════════════════════════════════════════════════
+// SHAPES
+// ════════════════════════════════════════════════════════════════════════
+const SHAPES = [
+  {id:'circle',  label:'圓形',  svg:'<circle cx="20" cy="20" r="16"/>'},
+  {id:'ellipse', label:'橢圓',  svg:'<ellipse cx="20" cy="20" rx="18" ry="11"/>'},
+  {id:'square',  label:'正方形',svg:'<rect x="4" y="4" width="32" height="32"/>'},
+  {id:'rounded', label:'圓角', svg:'<rect x="4" y="4" width="32" height="32" rx="9"/>'},
+  {id:'triangle',label:'三角形',svg:'<polygon points="20,3 38,37 2,37"/>'},
+  {id:'pentagon',label:'五邊形',svg:ngonSVG(5,18,-Math.PI/2)},
+  {id:'hexagon', label:'六邊形',svg:ngonSVG(6,18,0)},
+  {id:'octagon', label:'八邊形',svg:ngonSVG(8,18,Math.PI/8)},
+  {id:'star5',   label:'五角星',svg:starSVG(5,18,7)},
+  {id:'star6',   label:'六角星',svg:starSVG(6,18,10)},
+  {id:'heart',   label:'愛心',  svg:'<path d="M20 35 C4 24 2 10 8 7 C12 5 17 8 20 12 C23 8 28 5 32 7 C38 10 36 24 20 35Z"/>'},
+  {id:'diamond', label:'菱形',  svg:'<polygon points="20,2 38,20 20,38 2,20"/>'},
 ];
 function starSVG(n,R,r){let p='';for(let i=0;i<n*2;i++){const a=(i*Math.PI/n)-Math.PI/2,rd=i%2===0?R:r;p+=`${20+rd*Math.cos(a)},${20+rd*Math.sin(a)} `;}return`<polygon points="${p.trim()}"/>`;}
 function ngonSVG(n,R,off=0){let p='';for(let i=0;i<n;i++){const a=off+(2*Math.PI*i/n)-Math.PI/2;p+=`${20+R*Math.cos(a)},${20+R*Math.sin(a)} `;}return`<polygon points="${p.trim()}"/>`;}
 
-// ═══════════════════════════════════════════════════════════════════════════
-// Canvas clipping paths
-// ═══════════════════════════════════════════════════════════════════════════
-function buildShapePath(c,id,x,y,w,h){
+// Draw shape path. cx,cy = centre, R = half-size, id = shape id
+function drawShapePath(c, id, cx, cy, R) {
   c.beginPath();
   switch(id){
-    case 'circle':  c.arc(x+w/2,y+h/2,Math.min(w,h)/2,0,Math.PI*2);break;
-    case 'ellipse': c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);break;
-    case 'square': {const s=Math.min(w,h);c.rect(x+(w-s)/2,y+(h-s)/2,s,s);break;}
-    case 'rounded': c.roundRect(x,y,w,h,Math.min(w,h)*0.15);break;
-    case 'triangle':polyC(c,x+w/2,y+h/2,Math.min(w,h)/2,3,-Math.PI/2);break;
-    case 'pentagon':polyC(c,x+w/2,y+h/2,Math.min(w,h)/2,5,-Math.PI/2);break;
-    case 'hexagon': polyC(c,x+w/2,y+h/2,Math.min(w,h)/2,6,0);break;
-    case 'octagon': polyC(c,x+w/2,y+h/2,Math.min(w,h)/2,8,Math.PI/8);break;
-    case 'diamond': polyC(c,x+w/2,y+h/2,Math.min(w,h)/2,4,0);break;
-    case 'star5':starC(c,x+w/2,y+h/2,Math.min(w,h)/2,Math.min(w,h)*0.2,5);break;
-    case 'star6':starC(c,x+w/2,y+h/2,Math.min(w,h)/2,Math.min(w,h)*0.27,6);break;
-    case 'heart':heartC(c,x,y,w,h);break;
-    case 'cross':crossC(c,x,y,w,h);break;
-    case 'arrow':arrowC(c,x,y,w,h);break;
-    case 'cloud':cloudC(c,x,y,w,h);break;
-    case 'ribbon':ribbonC(c,x,y,w,h);break;
-    default:c.rect(x,y,w,h);
+    case 'circle':  c.arc(cx,cy,R,0,Math.PI*2); break;
+    case 'ellipse': c.ellipse(cx,cy,R,R*0.62,0,0,Math.PI*2); break;
+    case 'square':  c.rect(cx-R,cy-R,R*2,R*2); break;
+    case 'rounded': c.roundRect(cx-R,cy-R,R*2,R*2,R*0.28); break;
+    case 'triangle':ngonPath(c,cx,cy,R,3,-Math.PI/2); break;
+    case 'pentagon':ngonPath(c,cx,cy,R,5,-Math.PI/2); break;
+    case 'hexagon': ngonPath(c,cx,cy,R,6,0); break;
+    case 'octagon': ngonPath(c,cx,cy,R,8,Math.PI/8); break;
+    case 'diamond': ngonPath(c,cx,cy,R,4,0); break;
+    case 'star5':   starPath(c,cx,cy,R,R*0.4,5); break;
+    case 'star6':   starPath(c,cx,cy,R,R*0.55,6); break;
+    case 'heart':   heartPath(c,cx,cy,R); break;
+    default:        c.rect(cx-R,cy-R,R*2,R*2);
   }
   c.closePath();
 }
-function polyC(c,cx,cy,R,n,off){for(let i=0;i<n;i++){const a=off+2*Math.PI*i/n;i===0?c.moveTo(cx+R*Math.cos(a),cy+R*Math.sin(a)):c.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));}}
-function starC(c,cx,cy,R,r,n){for(let i=0;i<n*2;i++){const a=(i*Math.PI/n)-Math.PI/2,rd=i%2===0?R:r;i===0?c.moveTo(cx+rd*Math.cos(a),cy+rd*Math.sin(a)):c.lineTo(cx+rd*Math.cos(a),cy+rd*Math.sin(a));}}
-function heartC(c,x,y,w,h){const cx=x+w/2,cy=y+h/2;c.moveTo(cx,cy+h*.35);c.bezierCurveTo(cx-w*.5,cy,cx-w*.5,cy-h*.35,cx-w*.25,cy-h*.35);c.bezierCurveTo(cx-w*.1,cy-h*.35,cx,cy-h*.15,cx,cy-h*.05);c.bezierCurveTo(cx,cy-h*.15,cx+w*.1,cy-h*.35,cx+w*.25,cy-h*.35);c.bezierCurveTo(cx+w*.5,cy-h*.35,cx+w*.5,cy,cx,cy+h*.35);}
-function crossC(c,x,y,w,h){const t=Math.min(w,h)*.3,cx=x+w/2,cy=y+h/2;c.moveTo(cx-t/2,y);c.lineTo(cx+t/2,y);c.lineTo(cx+t/2,cy-t/2);c.lineTo(x+w,cy-t/2);c.lineTo(x+w,cy+t/2);c.lineTo(cx+t/2,cy+t/2);c.lineTo(cx+t/2,y+h);c.lineTo(cx-t/2,y+h);c.lineTo(cx-t/2,cy+t/2);c.lineTo(x,cy+t/2);c.lineTo(x,cy-t/2);c.lineTo(cx-t/2,cy-t/2);}
-function arrowC(c,x,y,w,h){const cx=x+w/2,aH=h*.45,sW=w*.35;c.moveTo(cx,y);c.lineTo(x+w,y+aH);c.lineTo(cx+sW/2,y+aH);c.lineTo(cx+sW/2,y+h);c.lineTo(cx-sW/2,y+h);c.lineTo(cx-sW/2,y+aH);c.lineTo(x,y+aH);}
-function cloudC(c,x,y,w,h){const s=Math.min(w,h),cx=x+w/2,cy=y+h*.55;c.arc(cx-s*.22,cy-s*.05,s*.18,Math.PI,Math.PI*1.9);c.arc(cx,cy-s*.18,s*.22,Math.PI*1.7,Math.PI*1.95);c.arc(cx+s*.22,cy-s*.05,s*.18,Math.PI*1.2,0);c.arc(cx+s*.12,cy+s*.1,s*.13,0,Math.PI*.7);c.arc(cx-s*.12,cy+s*.1,s*.13,Math.PI*.3,Math.PI);}
-function ribbonC(c,x,y,w,h){const cx=x+w/2,cy=y+h/2;c.moveTo(cx,cy);c.lineTo(x,y);c.lineTo(x+w*.4,cy-h*.1);c.lineTo(cx,cy);c.lineTo(x+w*.4,cy+h*.1);c.lineTo(x,y+h);c.lineTo(cx,cy);c.lineTo(x+w,y);c.lineTo(x+w*.6,cy-h*.1);c.lineTo(cx,cy);c.lineTo(x+w*.6,cy+h*.1);c.lineTo(x+w,y+h);}
+function ngonPath(c,cx,cy,R,n,off){for(let i=0;i<n;i++){const a=off+2*Math.PI*i/n;i===0?c.moveTo(cx+R*Math.cos(a),cy+R*Math.sin(a)):c.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));}}
+function starPath(c,cx,cy,R,r,n){for(let i=0;i<n*2;i++){const a=(i*Math.PI/n)-Math.PI/2,rd=i%2===0?R:r;i===0?c.moveTo(cx+rd*Math.cos(a),cy+rd*Math.sin(a)):c.lineTo(cx+rd*Math.cos(a),cy+rd*Math.sin(a));}}
+function heartPath(c,cx,cy,R){
+  c.moveTo(cx,cy+R*.65);
+  c.bezierCurveTo(cx-R*.9,cy+R*.2,cx-R*.9,cy-R*.6,cx-R*.45,cy-R*.6);
+  c.bezierCurveTo(cx-R*.15,cy-R*.6,cx,cy-R*.3,cx,cy-R*.1);
+  c.bezierCurveTo(cx,cy-R*.3,cx+R*.15,cy-R*.6,cx+R*.45,cy-R*.6);
+  c.bezierCurveTo(cx+R*.9,cy-R*.6,cx+R*.9,cy+R*.2,cx,cy+R*.65);
+}
 
-function buildDiagPath(c,W,H,angleDeg,posPct,keepAbove){
-  const rad=angleDeg*Math.PI/180;
-  const cx=W*posPct/100, cy=H*posPct/100;
-  const nx=-Math.sin(rad), ny=Math.cos(rad);
-  const corners=[{x:0,y:0},{x:W,y:0},{x:W,y:H},{x:0,y:H}];
-  const sides=corners.map(p=>nx*(p.x-cx)+ny*(p.y-cy));
-  const poly=[];
+// ════════════════════════════════════════════════════════════════════════
+// DIAGONAL PATH
+// ════════════════════════════════════════════════════════════════════════
+// anchorX,anchorY: any point the cut line passes through (canvas pixels)
+function buildDiagPath(c, W, H, angleDeg, anchorX, anchorY, keepAbove) {
+  const rad = angleDeg * Math.PI / 180;
+  const nx = -Math.sin(rad), ny = Math.cos(rad);
+  const corners = [{x:0,y:0},{x:W,y:0},{x:W,y:H},{x:0,y:H}];
+  const sides = corners.map(p => nx*(p.x-anchorX)+ny*(p.y-anchorY));
+  const poly = [];
   for(let i=0;i<4;i++){
     const j=(i+1)%4, sa=sides[i], sb=sides[j];
-    const keep=keepAbove?sa>=0:sa<=0;
+    const keep = keepAbove ? sa>=0 : sa<=0;
     if(keep) poly.push(corners[i]);
-    if((sa>0)!==(sb>0)&&sa!==0&&sb!==0){
+    if((sa>0)!==(sb>0) && sa!==0 && sb!==0){
       const t=sa/(sa-sb);
       poly.push({x:corners[i].x+(corners[j].x-corners[i].x)*t, y:corners[i].y+(corners[j].y-corners[i].y)*t});
     }
@@ -412,114 +390,433 @@ function buildDiagPath(c,W,H,angleDeg,posPct,keepAbove){
   c.closePath();
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
-// Edge fade
-// KEY FIX: applyFade is called INSIDE the clip region (before ctx.restore())
-// so destination-out is naturally masked to the shape/diagonal clip.
-// No special handling needed for shape-following — it just works.
-// ═══════════════════════════════════════════════════════════════════════════
-function applyShapeFade(c, W, H, dir, fadePct, featherPct) {
-  const f = fadePct / 100;
-  const fe = featherPct / 100;
-  function mkGrad(x0,y0,x1,y1){
-    const g=c.createLinearGradient(x0,y0,x1,y1);
-    const soft=f*(1-fe*.55);
-    g.addColorStop(0,'rgba(0,0,0,1)');
-    if(soft>.02) g.addColorStop(Math.min(soft,.98),'rgba(0,0,0,0.35)');
-    g.addColorStop(Math.min(f,1),'rgba(0,0,0,0)');
-    return g;
+// ════════════════════════════════════════════════════════════════════════
+// PURE JS BOX BLUR — works in every environment (no CSS filter dependency)
+// Approximates Gaussian blur by running box blur 3 times.
+// Operates on a Float32Array of alpha values (0..1), returns same.
+// ════════════════════════════════════════════════════════════════════════
+function boxBlurAlpha(src, W, H, r) {
+  // Single horizontal+vertical box blur pass on alpha channel
+  if (r < 1) return src;
+  const dst = new Float32Array(W * H);
+  const ir = Math.round(r);
+  const norm = 1 / (ir * 2 + 1);
+
+  // Horizontal pass
+  const tmp = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    let sum = 0;
+    const row = y * W;
+    // seed
+    for (let x = -ir; x <= ir; x++) sum += src[row + Math.max(0, Math.min(W-1, x))];
+    for (let x = 0; x < W; x++) {
+      tmp[row + x] = sum * norm;
+      const add = src[row + Math.min(W-1, x + ir + 1)];
+      const sub = src[row + Math.max(0,   x - ir)];
+      sum += add - sub;
+    }
   }
-  c.save();
-  c.globalCompositeOperation='destination-out';
-  const ops={
-    top:      ()=>{c.fillStyle=mkGrad(0,0,0,H*f);     c.fillRect(0,0,W,H);},
-    bottom:   ()=>{c.fillStyle=mkGrad(0,H,0,H*(1-f)); c.fillRect(0,0,W,H);},
-    left:     ()=>{c.fillStyle=mkGrad(0,0,W*f,0);     c.fillRect(0,0,W,H);},
-    right:    ()=>{c.fillStyle=mkGrad(W,0,W*(1-f),0); c.fillRect(0,0,W,H);},
-    tb:       ()=>{ops.top();ops.bottom();},
-    lr:       ()=>{ops.left();ops.right();},
-    all:      ()=>{ops.top();ops.bottom();ops.left();ops.right();},
-    'diag-tl':()=>{const g=c.createLinearGradient(0,0,W*f*1.4,H*f*1.4);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.6,'rgba(0,0,0,0.3)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);},
-    'diag-tr':()=>{const g=c.createLinearGradient(W,0,W*(1-f*1.4),H*f*1.4);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.6,'rgba(0,0,0,0.3)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);},
-  };
-  (ops[dir]||ops.all)();
-  c.restore();
+  // Vertical pass
+  for (let x = 0; x < W; x++) {
+    let sum = 0;
+    for (let y = -ir; y <= ir; y++) sum += tmp[Math.max(0, Math.min(H-1, y)) * W + x];
+    for (let y = 0; y < H; y++) {
+      dst[y * W + x] = sum * norm;
+      const add = tmp[Math.min(H-1, y + ir + 1) * W + x];
+      const sub = tmp[Math.max(0,   y - ir)      * W + x];
+      sum += add - sub;
+    }
+  }
+  return dst;
 }
 
-function applyDiagFade(c, W, H, angleDeg, posPct, keepAbove, fadePct, featherPct) {
+function gaussBlurAlpha(src, W, H, r) {
+  // 3× box blur approximates gaussian
+  let a = boxBlurAlpha(src, W, H, r);
+  a = boxBlurAlpha(a, W, H, r);
+  a = boxBlurAlpha(a, W, H, r);
+  return a;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// SHAPE FADE MASK
+// Returns a W×W canvas whose alpha channel encodes the fade mask:
+//   interior of shape → alpha 255 (fully opaque)
+//   edge band         → alpha 255→0 following the shape contour
+//   outside           → alpha 0
+//
+// Strategy:
+//   1. Rasterise the shape as a binary mask (1 inside, 0 outside).
+//   2. Blur that mask with radius = fadePx (controls fade width).
+//   3. Restore interior to 1 by taking max(blurred, original_inside).
+//      Wait — that would kill the gradient. Instead:
+//      We want: pixels inside AND close to edge → gradient; deep interior → 1.
+//   Correct strategy:
+//   1. Binary mask A = 1 inside shape, 0 outside.
+//   2. Blurred mask B = gaussBlur(A, fadeRadius).
+//      B naturally produces a 0→1 gradient from outside→inside at the edge.
+//      Deep interior pixels have B≈1; edge pixels have B between 0 and 1.
+//   3. Apply gamma to control sharpness of the transition.
+//   4. For dir≠'all': multiply by a directional linear gradient.
+// ════════════════════════════════════════════════════════════════════════
+function buildShapeFadeMask(W, id, cx, cy, R, dir, fadePct, featherPct) {
+  const fadeR = Math.max(1, R * fadePct / 100 * 0.9); // blur radius in px
+
+  // ── Step 1: rasterise binary shape mask ──────────────────────────────
+  const shapeCvs = document.createElement('canvas');
+  shapeCvs.width = shapeCvs.height = W;
+  const sc = shapeCvs.getContext('2d');
+  drawShapePath(sc, id, cx, cy, R);
+  sc.fillStyle = '#fff';
+  sc.fill();
+
+  const rawData = sc.getImageData(0, 0, W, W).data;
+  const binary = new Float32Array(W * W);
+  for (let i = 0; i < W * W; i++) binary[i] = rawData[i * 4 + 3] > 128 ? 1.0 : 0.0;
+
+  // ── Step 2: gaussian blur → gives distance-like gradient at edge ─────
+  const blurred = gaussBlurAlpha(binary, W, W, fadeR);
+
+  // ── Step 3: apply gamma curve to control transition sharpness ────────
+  // featherPct=0 → sharp (gamma 3.0), featherPct=100 → very soft (gamma 0.5)
+  const gamma = 3.0 - (featherPct / 100) * 2.5;
+
+  // ── Step 4: directional gradient multiplier ───────────────────────────
+  // Build a Float32Array of the directional weight (0..1) for each pixel.
+  // For dir='all' this is just 1.0 everywhere; the shape blur handles it.
   const f = fadePct / 100;
-  const fe = featherPct / 100;
-  const rad = angleDeg * Math.PI / 180;
-  const cx = W * posPct / 100, cy = H * posPct / 100;
-  // normal pointing into kept side
-  let nx = -Math.sin(rad), ny = Math.cos(rad);
-  if (!keepAbove) { nx=-nx; ny=-ny; }
-  const diag = Math.sqrt(W*W + H*H);
-  const fadePx = diag * f * 0.7;
-  const g = c.createLinearGradient(cx, cy, cx + nx*fadePx, cy + ny*fadePx);
-  const soft = f*(1-fe*.55);
-  g.addColorStop(0,'rgba(0,0,0,1)');
-  if(soft>.02) g.addColorStop(Math.min(soft/f,.98),'rgba(0,0,0,0.35)');
-  g.addColorStop(1,'rgba(0,0,0,0)');
-  c.save();
-  c.globalCompositeOperation='destination-out';
-  c.fillStyle=g;
-  c.fillRect(0,0,W,H);
-  c.restore();
+  const dirWeight = new Float32Array(W * W).fill(1.0);
+
+  if (dir !== 'all') {
+    // For directional modes we build the 1D gradient along the relevant axis
+    for (let y = 0; y < W; y++) {
+      for (let x = 0; x < W; x++) {
+        let w = 1.0;
+        const xf = x / W, yf = y / W; // normalised 0..1
+
+        switch(dir) {
+          case 'top':      w = yf < f ? yf / f : 1; break;
+          case 'bottom':   w = yf > (1-f) ? (1-yf) / f : 1; break;
+          case 'left':     w = xf < f ? xf / f : 1; break;
+          case 'right':    w = xf > (1-f) ? (1-xf) / f : 1; break;
+          case 'tb':       { const t=yf<f?yf/f:1, b=yf>(1-f)?(1-yf)/f:1; w=Math.min(t,b); break; }
+          case 'lr':       { const l=xf<f?xf/f:1, r=xf>(1-f)?(1-xf)/f:1; w=Math.min(l,r); break; }
+          case 'diag-tl':  { const d=Math.sqrt(xf*xf+yf*yf); w=d<f*1.4?d/(f*1.4):1; break; }
+          case 'diag-tr':  { const dx=1-xf,dy=yf,d=Math.sqrt(dx*dx+dy*dy); w=d<f*1.4?d/(f*1.4):1; break; }
+          default: w=1;
+        }
+        dirWeight[y * W + x] = Math.max(0, Math.min(1, w));
+      }
+    }
+  }
+
+  // ── Step 5: combine → final alpha mask ───────────────────────────────
+  const out = document.createElement('canvas');
+  out.width = out.height = W;
+  const ox = out.getContext('2d');
+  const outData = ox.createImageData(W, W);
+  const od = outData.data;
+
+  for (let i = 0; i < W * W; i++) {
+    const b = Math.max(0, Math.min(1, blurred[i]));   // blurred shape value 0..1
+    const shaped = Math.pow(b, gamma);                 // gamma curve
+    const final  = shaped * dirWeight[i];              // multiply directional weight
+    const a = Math.round(final * 255);
+    od[i*4]   = 0;
+    od[i*4+1] = 0;
+    od[i*4+2] = 0;
+    od[i*4+3] = a;
+  }
+  ox.putImageData(outData, 0, 0);
+  return out;
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
-// State
-// ═══════════════════════════════════════════════════════════════════════════
-let img=null, currentShape='circle', bgColor='transparent', fmt='png';
+function renderWithShapeFade(targetCtx, W, id, cx, cy, R,
+                             bgCol, imgEl, iw, ih, dx, dy,
+                             dir, fadePct, featherPct) {
+  const mask = buildShapeFadeMask(W, id, cx, cy, R, dir, fadePct, featherPct);
+  const tmp = document.createElement('canvas');
+  tmp.width = tmp.height = W;
+  const tx = tmp.getContext('2d');
+  if(bgCol !== 'transparent'){ tx.fillStyle=bgCol; tx.fillRect(0,0,W,W); }
+  tx.drawImage(imgEl, dx, dy, iw, ih);
+  tx.globalCompositeOperation = 'destination-in';
+  tx.drawImage(mask, 0, 0);
+  targetCtx.drawImage(tmp, 0, 0);
+}
+
+function renderWithDiagFade(targetCtx, W, angleDeg, anchorX, anchorY, keepAbove,
+                            bgCol, imgEl, iw, ih, dx, dy, fadePct, featherPct) {
+  const fadePx = Math.sqrt(W*W+W*W)*fadePct/100*0.7;
+  const tmp=document.createElement('canvas');
+  tmp.width=tmp.height=W;
+  const tx=tmp.getContext('2d');
+  buildDiagPath(tx,W,W,angleDeg,anchorX,anchorY,keepAbove);
+  tx.save();tx.clip();
+  if(bgCol!=='transparent'){tx.fillStyle=bgCol;tx.fillRect(0,0,W,W);}
+  tx.drawImage(imgEl,dx,dy,iw,ih);
+  tx.restore();
+  // Gradient mask
+  const mask=document.createElement('canvas');
+  mask.width=mask.height=W;
+  const mx=mask.getContext('2d');
+  const rad=angleDeg*Math.PI/180;
+  let nx=-Math.sin(rad),ny=Math.cos(rad);
+  if(!keepAbove){nx=-nx;ny=-ny;}
+  const fe=featherPct/100;
+  const softPx=fadePx*(0.3+fe*0.5);
+  const g=mx.createLinearGradient(anchorX,anchorY,anchorX+nx*fadePx,anchorY+ny*fadePx);
+  g.addColorStop(0,'rgba(0,0,0,0)');
+  if(softPx/fadePx<0.95) g.addColorStop(Math.min(softPx/fadePx,.95),'rgba(0,0,0,.65)');
+  g.addColorStop(1,'rgba(0,0,0,1)');
+  mx.fillStyle=g;mx.fillRect(0,0,W,W);
+  tx.globalCompositeOperation='destination-in';
+  tx.drawImage(mask,0,0);
+  targetCtx.drawImage(tmp,0,0);
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// BLINDS
+// ════════════════════════════════════════════════════════════════════════
+function renderBlinds(targetCtx, W, H, bgCol, imgEl, iw, ih, dx, dy,
+                      count, widthPct, angleDeg, featherPct) {
+  const tmp=document.createElement('canvas');
+  tmp.width=W;tmp.height=H;
+  const tx=tmp.getContext('2d');
+  if(bgCol!=='transparent'){tx.fillStyle=bgCol;tx.fillRect(0,0,W,H);}
+  tx.drawImage(imgEl,dx,dy,iw,ih);
+
+  // Build alpha mask
+  const mask=document.createElement('canvas');
+  mask.width=W;mask.height=H;
+  const mx=mask.getContext('2d');
+
+  const rad=angleDeg*Math.PI/180;
+  // Stripe period in pixels perpendicular to the line direction
+  const diag=Math.sqrt(W*W+H*H);
+  const period=diag/count;
+  const opaqueFrac=widthPct/100;
+  const feather=featherPct/100;
+
+  // We draw stripes by shading each pixel based on its projection
+  // onto the normal of the stripe direction
+  const id2=mx.createImageData(W,H);
+  const d=id2.data;
+  const nx=Math.cos(rad+Math.PI/2), ny=Math.sin(rad+Math.PI/2);
+
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      // project (x,y) onto normal
+      const proj=x*nx+y*ny;
+      // position within one period (0..1)
+      let t=((proj%period)+period)%period/period;
+      // t in [0, opaqueFrac] = opaque stripe, rest = transparent
+      let alpha;
+      if(feather<0.01){
+        alpha = t<=opaqueFrac ? 255 : 0;
+      } else {
+        const fadeW=opaqueFrac*feather*0.5;
+        if(t<=opaqueFrac-fadeW) alpha=255;
+        else if(t<=opaqueFrac) alpha=Math.round((1-(t-(opaqueFrac-fadeW))/fadeW)*255);
+        else if(t<=opaqueFrac+fadeW) alpha=Math.round(((t-opaqueFrac)/fadeW)*0);
+        else alpha=0;
+        // also fade in at start of stripe
+        if(t<fadeW) alpha=Math.round(t/fadeW*255);
+      }
+      const idx=(y*W+x)*4;
+      d[idx]=d[idx+1]=d[idx+2]=0;
+      d[idx+3]=alpha;
+    }
+  }
+  mx.putImageData(id2,0,0);
+
+  tx.globalCompositeOperation='destination-in';
+  tx.drawImage(mask,0,0);
+  targetCtx.drawImage(tmp,0,0);
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════════════
+let img=null, bgColor='transparent', fmt='png', activeTab='shapes';
+// Image transform
 let scale=1, offX=0, offY=0;
-let diagAngle=45, diagPos=50, diagKeepAbove=true;
-let activeTab='shapes';
+// Shape state
+let curShape='circle', shapeOffX=0, shapeOffY=0, shapeSz=1.0; // sz is multiplier
+// Diagonal state
+let diagAngle=45, diagAnchorX=230, diagAnchorY=230, diagKeepAbove=true;
+// Shape fade
+let sFadeOn=false, sFadeDir='all', sFadePct=30, sFeatherPct=60;
+// Diag fade
+let dFadeOn=false, dFadePct=30, dFeatherPct=50;
+// Blinds
+let blindsCount=6, blindsWidth=50, blindsAngle=0, blindsFeather=0;
+// Drag mode
+let dragMode='img';
 
-// Per-tab fade state (independent)
-let shapeFadeEnabled=false, shapeFadeDir='all', shapeFadePct=30, shapeFePct=50;
-let diagFadeEnabled=false,  diagFadePct=30, diagFePct=50;
+const canvas = document.getElementById('mainCanvas');
+const ctx    = canvas.getContext('2d');
+const ofc    = document.getElementById('offscreen');
+const ofx    = ofc.getContext('2d');
+const CS     = 460;
 
-const canvas    = document.getElementById('mainCanvas');
-const ctx       = canvas.getContext('2d');
-const offscreen = document.getElementById('offscreen');
-const oCtx      = offscreen.getContext('2d');
-const CS = 460;
+// ════════════════════════════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════════════════════════════
+function renderToCtx(c, W) {
+  c.clearRect(0,0,W,W);
+  if(c===ctx){
+    // Checkerboard
+    const sz=16,t=document.createElement('canvas');t.width=t.height=sz*2;
+    const tx=t.getContext('2d');tx.fillStyle='#2a2a2a';tx.fillRect(0,0,sz*2,sz*2);
+    tx.fillStyle='#1e1e1e';tx.fillRect(0,0,sz,sz);tx.fillRect(sz,sz,sz,sz);
+    c.fillStyle=c.createPattern(t,'repeat');c.fillRect(0,0,W,W);
+  }
+  if(!img)return;
 
-// ═══════════════════════════════════════════════════════════════════════════
-// Build shape grid
-// ═══════════════════════════════════════════════════════════════════════════
-const grid = document.getElementById('shapeGrid');
+  const r=W/CS;
+  const iw=img.width*scale*r, ih=img.height*scale*r;
+  const dx=(W-iw)/2+offX*r, dy=(W-ih)/2+offY*r;
+
+  if(activeTab==='shapes'){
+    const cx=(W/2)+shapeOffX*r, cy=(W/2)+shapeOffY*r;
+    const R=W/2*shapeSz;
+    if(sFadeOn){
+      renderWithShapeFade(c,W,curShape,cx,cy,R,bgColor,img,iw,ih,dx,dy,sFadeDir,sFadePct,sFeatherPct);
+    } else {
+      c.save();
+      drawShapePath(c,curShape,cx,cy,R);
+      c.clip();
+      if(bgColor!=='transparent'){c.fillStyle=bgColor;c.fillRect(0,0,W,W);}
+      c.drawImage(img,dx,dy,iw,ih);
+      c.restore();
+    }
+    // outline preview
+    if(c===ctx){
+      c.save();drawShapePath(c,curShape,cx,cy,R);
+      c.strokeStyle='rgba(255,255,255,0.07)';c.lineWidth=1.5;c.stroke();c.restore();
+    }
+  } else if(activeTab==='diagonal'){
+    const aX=diagAnchorX*r, aY=diagAnchorY*r;
+    if(dFadeOn){
+      renderWithDiagFade(c,W,diagAngle,aX,aY,diagKeepAbove,bgColor,img,iw,ih,dx,dy,dFadePct,dFeatherPct);
+    } else {
+      c.save();buildDiagPath(c,W,W,diagAngle,aX,aY,diagKeepAbove);c.clip();
+      if(bgColor!=='transparent'){c.fillStyle=bgColor;c.fillRect(0,0,W,W);}
+      c.drawImage(img,dx,dy,iw,ih);c.restore();
+    }
+  } else { // blinds
+    renderBlinds(c,W,W,bgColor,img,iw,ih,dx,dy,blindsCount,blindsWidth,blindsAngle,blindsFeather);
+  }
+}
+
+function drawDiagHandle(){
+  if(activeTab!=='diagonal')return;
+  const r=1; // canvas is 1:1 for CS
+  const rad=diagAngle*Math.PI/180;
+  const ax=diagAnchorX, ay=diagAnchorY;
+  const T=CS*1.6;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(ax-T*Math.cos(rad),ay-T*Math.sin(rad));
+  ctx.lineTo(ax+T*Math.cos(rad),ay+T*Math.sin(rad));
+  ctx.strokeStyle=dragMode==='line'?'rgba(255,124,71,.95)':'rgba(255,124,71,.45)';
+  ctx.lineWidth=dragMode==='line'?2.5:1.5;
+  ctx.setLineDash([8,5]);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(ax,ay,dragMode==='line'?9:7,0,Math.PI*2);
+  ctx.fillStyle=dragMode==='line'?'rgba(255,124,71,1)':'rgba(255,124,71,.65)';
+  ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.restore();
+}
+
+function render(){
+  renderToCtx(ctx,CS);
+  drawDiagHandle();
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// DIAGONAL MINI-PREVIEW
+// ════════════════════════════════════════════════════════════════════════
+const dpC=document.getElementById('diagPreviewCanvas');
+const dpX=dpC.getContext('2d');
+function updateDiagPreview(){
+  const W=dpC.width,H=dpC.height;
+  dpX.clearRect(0,0,W,H);dpX.fillStyle='#1a1a22';dpX.fillRect(0,0,W,H);
+  const aX=diagAnchorX*W/CS, aY=diagAnchorY*H/CS;
+  buildDiagPath(dpX,W,H,diagAngle,aX,aY,diagKeepAbove);
+  dpX.fillStyle='rgba(232,255,71,.22)';dpX.fill();
+  buildDiagPath(dpX,W,H,diagAngle,aX,aY,!diagKeepAbove);
+  dpX.fillStyle='rgba(255,255,255,.03)';dpX.fill();
+  const rad=diagAngle*Math.PI/180,T=W+H;
+  dpX.beginPath();dpX.moveTo(aX-T*Math.cos(rad),aY-T*Math.sin(rad));dpX.lineTo(aX+T*Math.cos(rad),aY+T*Math.sin(rad));
+  dpX.strokeStyle='rgba(255,124,71,.9)';dpX.lineWidth=2;dpX.setLineDash([5,4]);dpX.stroke();dpX.setLineDash([]);
+  dpX.fillStyle='rgba(255,124,71,.8)';dpX.font='bold 10px monospace';dpX.fillText(diagAngle+'°',5,14);
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// BLINDS MINI-PREVIEW
+// ════════════════════════════════════════════════════════════════════════
+const bpC=document.getElementById('blindsPreviewCanvas');
+const bpX=bpC.getContext('2d');
+function updateBlindsPreview(){
+  const W=bpC.width,H=bpC.height;
+  bpX.clearRect(0,0,W,H);bpX.fillStyle='#1a1a22';bpX.fillRect(0,0,W,H);
+  // Draw stripes
+  const rad=blindsAngle*Math.PI/180;
+  const diag=Math.sqrt(W*W+H*H);
+  const period=diag/blindsCount;
+  const nx=Math.cos(rad+Math.PI/2),ny=Math.sin(rad+Math.PI/2);
+  const id2=bpX.createImageData(W,H);const d=id2.data;
+  for(let y=0;y<H;y++){for(let x=0;x<W;x++){
+    const proj=x*nx+y*ny;
+    const t=((proj%period)+period)%period/period;
+    const a=t<=blindsWidth/100?220:30;
+    const idx=(y*W+x)*4;d[idx]=0xe8;d[idx+1]=0xff;d[idx+2]=0x47;d[idx+3]=a;
+  }}
+  bpX.putImageData(id2,0,0);
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// SHAPE GRID
+// ════════════════════════════════════════════════════════════════════════
+const grid=document.getElementById('shapeGrid');
 SHAPES.forEach(s=>{
   const btn=document.createElement('button');
-  btn.className='shape-btn'+(s.id===currentShape?' active':'');
+  btn.className='shape-btn'+(s.id===curShape?' active':'');
   btn.dataset.id=s.id;
-  btn.innerHTML=`<svg width="24" height="24" viewBox="0 0 40 40" fill="currentColor">${s.svg}</svg><span>${s.label}</span>`;
+  btn.innerHTML=`<svg width="22" height="22" viewBox="0 0 40 40" fill="currentColor">${s.svg}</svg><span>${s.label}</span>`;
   btn.addEventListener('click',()=>{
-    currentShape=s.id;
+    curShape=s.id;
     grid.querySelectorAll('.shape-btn').forEach(b=>b.classList.toggle('active',b.dataset.id===s.id));
     render();
   });
   grid.appendChild(btn);
 });
 
-// ═══════════════════════════════════════════════════════════════════════════
-// Tabs
-// ═══════════════════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════════════════════
+function updateDragBar(){
+  const bar=document.getElementById('dragModeBar');
+  bar.classList.add('visible');
+  document.getElementById('dmShape').style.display=activeTab==='shapes'?'':'none';
+  document.getElementById('dmLine').style.display=activeTab==='diagonal'?'':'none';
+  setDragMode('img');
+}
 document.querySelectorAll('.tab-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     activeTab=btn.dataset.tab;
     document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b===btn));
     document.querySelectorAll('.tab-pane').forEach(p=>p.classList.toggle('active',p.id==='tab-'+activeTab));
-    if(activeTab==='diagonal') updateDiagPreview();
-    updateDragBar();
-    render();
+    if(activeTab==='diagonal')updateDiagPreview();
+    if(activeTab==='blinds')updateBlindsPreview();
+    updateDragBar();render();
   });
 });
 
-// ═══════════════════════════════════════════════════════════════════════════
-// Upload
-// ═══════════════════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════════════════════
+// UPLOAD
+// ════════════════════════════════════════════════════════════════════════
 const uploadZone=document.getElementById('uploadZone');
 const fileInput=document.getElementById('fileInput');
 const canvasWrap=document.getElementById('canvasWrap');
@@ -527,359 +824,194 @@ uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classLi
 uploadZone.addEventListener('dragleave',()=>uploadZone.classList.remove('drag'));
 uploadZone.addEventListener('drop',e=>{e.preventDefault();uploadZone.classList.remove('drag');loadFile(e.dataTransfer.files[0]);});
 fileInput.addEventListener('change',()=>loadFile(fileInput.files[0]));
-function loadFile(f){if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=e=>{const i=new Image();i.onload=()=>{img=i;scale=1;offX=0;offY=0;document.getElementById('scaleSlider').value=100;document.getElementById('scaleOut').textContent='100%';uploadZone.style.display='none';canvasWrap.style.display='flex';canvas.width=canvas.height=CS;document.getElementById('dlBtn').disabled=false;render();};i.src=e.target.result;};r.readAsDataURL(f);}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Render
-// ═══════════════════════════════════════════════════════════════════════════
-function renderToCtx(c, W) {
-  // W = canvas size (CS or output size)
-  c.clearRect(0,0,W,W);
-
-  // Checkerboard background (preview only, not output)
-  if(c===ctx){
-    const sz=16,t=document.createElement('canvas');t.width=t.height=sz*2;
-    const tx=t.getContext('2d');tx.fillStyle='#2a2a2a';tx.fillRect(0,0,sz*2,sz*2);
-    tx.fillStyle='#1e1e1e';tx.fillRect(0,0,sz,sz);tx.fillRect(sz,sz,sz,sz);
-    c.fillStyle=c.createPattern(t,'repeat');c.fillRect(0,0,W,W);
-  }
-
-  // ── Apply clip ──
-  c.save();
-  if(activeTab==='diagonal') buildDiagPath(c,W,W,diagAngle,diagPos,diagKeepAbove);
-  else buildShapePath(c,currentShape,0,0,W,W);
-  c.clip();
-
-  // Background fill
-  if(bgColor!=='transparent'){c.fillStyle=bgColor;c.fillRect(0,0,W,W);}
-
-  // Draw image (scaled proportionally to W)
-  const r = W / CS;
-  const iw=img.width*scale*r, ih=img.height*scale*r;
-  c.drawImage(img,(W-iw)/2+offX*r,(W-ih)/2+offY*r,iw,ih);
-
-  // ── Fade — applied INSIDE clip so it follows the shape ──
-  if(activeTab==='shapes' && shapeFadeEnabled){
-    applyShapeFade(c, W, W, shapeFadeDir, shapeFadePct, shapeFePct);
-  }
-  if(activeTab==='diagonal' && diagFadeEnabled){
-    applyDiagFade(c, W, W, diagAngle, diagPos, diagKeepAbove, diagFadePct, diagFePct);
-  }
-
-  c.restore();
-
-  // Subtle outline (preview only)
-  if(c===ctx){
-    c.save();
-    if(activeTab==='diagonal') buildDiagPath(c,W,W,diagAngle,diagPos,diagKeepAbove);
-    else buildShapePath(c,currentShape,0,0,W,W);
-    c.strokeStyle='rgba(255,255,255,0.08)';c.lineWidth=1.5;c.stroke();
-    c.restore();
-  }
+function loadFile(f){
+  if(!f||!f.type.startsWith('image/'))return;
+  const rd=new FileReader();
+  rd.onload=e=>{
+    const i=new Image();
+    i.onload=()=>{
+      img=i;scale=1;offX=0;offY=0;shapeOffX=0;shapeOffY=0;shapeSz=1;
+      diagAnchorX=CS/2;diagAnchorY=CS/2;
+      document.getElementById('scaleSlider').value=100;document.getElementById('scaleOut').textContent='100%';
+      document.getElementById('shapeSzSlider').value=100;document.getElementById('shapeSzOut').textContent='100%';
+      uploadZone.style.display='none';canvasWrap.style.display='flex';
+      document.getElementById('dlBtn').disabled=false;
+      canvas.width=canvas.height=CS;
+      updateDragBar();render();
+    };
+    i.src=e.target.result;
+  };
+  rd.readAsDataURL(f);
 }
 
-// render() is fully defined later (after drag-mode code) to include drawLineHandle
-function render(){
-  if(!img)return;
-  renderToCtx(ctx, CS);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Diagonal preview
-// ═══════════════════════════════════════════════════════════════════════════
-const dpCanvas=document.getElementById('dialPreviewCanvas');
-const dpCtx=dpCanvas.getContext('2d');
-function updateDiagPreview(){
-  const W=220,H=110;
-  dpCtx.clearRect(0,0,W,H);
-  dpCtx.fillStyle='#1a1a22';dpCtx.fillRect(0,0,W,H);
-  buildDiagPath(dpCtx,W,H,diagAngle,diagPos,diagKeepAbove);
-  dpCtx.fillStyle='rgba(232,255,71,0.22)';dpCtx.fill();
-  buildDiagPath(dpCtx,W,H,diagAngle,diagPos,!diagKeepAbove);
-  dpCtx.fillStyle='rgba(255,255,255,0.03)';dpCtx.fill();
-  const rad=diagAngle*Math.PI/180,cx=W*diagPos/100,cy=H*diagPos/100,T=W+H;
-  dpCtx.beginPath();
-  dpCtx.moveTo(cx-T*Math.cos(rad),cy-T*Math.sin(rad));
-  dpCtx.lineTo(cx+T*Math.cos(rad),cy+T*Math.sin(rad));
-  dpCtx.strokeStyle='rgba(255,124,71,.9)';dpCtx.lineWidth=2;
-  dpCtx.setLineDash([5,4]);dpCtx.stroke();dpCtx.setLineDash([]);
-  dpCtx.fillStyle='rgba(255,124,71,.8)';dpCtx.font='bold 11px monospace';
-  dpCtx.fillText(diagAngle+'°',6,16);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Diagonal controls
-// ═══════════════════════════════════════════════════════════════════════════
-document.getElementById('angleSlider').addEventListener('input',function(){
-  diagAngle=+this.value;
-  document.getElementById('angleOut').textContent=diagAngle+'°';
-  document.getElementById('angleDisplay').textContent=diagAngle+'°';
-  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.toggle('active',+b.dataset.angle===diagAngle));
-  updateDiagPreview();render();
+// ════════════════════════════════════════════════════════════════════════
+// SHAPE TAB CONTROLS
+// ════════════════════════════════════════════════════════════════════════
+document.getElementById('shapeSzSlider').addEventListener('input',function(){
+  shapeSz=this.value/100;document.getElementById('shapeSzOut').textContent=this.value+'%';render();
 });
-document.getElementById('posSlider').addEventListener('input',function(){
-  diagPos=+this.value;document.getElementById('posOut').textContent=diagPos+'%';
+document.getElementById('shapeFadeToggle').addEventListener('change',function(){
+  sFadeOn=this.checked;document.getElementById('shapeFadeLabel').textContent=this.checked?'開啟':'關閉';
+  document.getElementById('shapeFadeBody').classList.toggle('open',this.checked);render();
+});
+document.querySelectorAll('#tab-shapes .fdb').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    sFadeDir=btn.dataset.fade;
+    document.querySelectorAll('#tab-shapes .fdb').forEach(b=>b.classList.toggle('active',b===btn));render();
+  });
+});
+document.getElementById('sFadeSlider').addEventListener('input',function(){sFadePct=+this.value;document.getElementById('sFadeOut').textContent=this.value+'%';render();});
+document.getElementById('sFeatherSlider').addEventListener('input',function(){sFeatherPct=+this.value;document.getElementById('sFeatherOut').textContent=this.value+'%';render();});
+
+// ════════════════════════════════════════════════════════════════════════
+// DIAGONAL TAB CONTROLS
+// ════════════════════════════════════════════════════════════════════════
+function setAngle(a){
+  diagAngle=a;
+  document.getElementById('angleSlider').value=a;
+  document.getElementById('angleOut').textContent=a+'°';
+  document.getElementById('angleDisplay').textContent=a+'°';
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.toggle('active',+b.dataset.angle===a));
+  // Keep current anchor position — do NOT reset to centre
   updateDiagPreview();render();
+}
+document.getElementById('angleSlider').addEventListener('input',function(){setAngle(+this.value);});
+document.getElementById('diagPresets').querySelectorAll('.preset-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>setAngle(+btn.dataset.angle));
 });
 document.getElementById('keepAbove').addEventListener('click',()=>{
-  diagKeepAbove=true;
-  document.getElementById('keepAbove').classList.add('active');
-  document.getElementById('keepBelow').classList.remove('active');
-  updateDiagPreview();render();
+  diagKeepAbove=true;document.getElementById('keepAbove').classList.add('active');document.getElementById('keepBelow').classList.remove('active');updateDiagPreview();render();
 });
 document.getElementById('keepBelow').addEventListener('click',()=>{
-  diagKeepAbove=false;
-  document.getElementById('keepBelow').classList.add('active');
-  document.getElementById('keepAbove').classList.remove('active');
-  updateDiagPreview();render();
+  diagKeepAbove=false;document.getElementById('keepBelow').classList.add('active');document.getElementById('keepAbove').classList.remove('active');updateDiagPreview();render();
 });
-document.getElementById('dialPresets').querySelectorAll('.preset-btn').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    diagAngle=+btn.dataset.angle;
-    document.getElementById('angleSlider').value=diagAngle;
-    document.getElementById('angleOut').textContent=diagAngle+'°';
-    document.getElementById('angleDisplay').textContent=diagAngle+'°';
-    document.querySelectorAll('.preset-btn').forEach(b=>b.classList.toggle('active',b===btn));
-    updateDiagPreview();render();
-  });
-});
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Inline fade controls — Shape tab
-// ═══════════════════════════════════════════════════════════════════════════
-document.getElementById('shapeFadeToggle').addEventListener('change',function(){
-  shapeFadeEnabled=this.checked;
-  document.getElementById('shapeFadeLabel').textContent=this.checked?'開啟':'關閉';
-  document.getElementById('shapeFadeBody').classList.toggle('open',this.checked);
-  render();
-});
-document.querySelectorAll('#tab-shapes .fade-dir-btn').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    shapeFadeDir=btn.dataset.fade;
-    document.querySelectorAll('#tab-shapes .fade-dir-btn').forEach(b=>b.classList.toggle('active',b===btn));
-    render();
-  });
-});
-document.getElementById('sFadeSlider').addEventListener('input',function(){
-  shapeFadePct=+this.value;document.getElementById('sFadeOut').textContent=this.value+'%';render();
-});
-document.getElementById('sFeatherSlider').addEventListener('input',function(){
-  shapeFePct=+this.value;document.getElementById('sFeatherOut').textContent=this.value+'%';render();
-});
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Inline fade controls — Diagonal tab
-// ═══════════════════════════════════════════════════════════════════════════
 document.getElementById('diagFadeToggle').addEventListener('change',function(){
-  diagFadeEnabled=this.checked;
-  document.getElementById('diagFadeLabel').textContent=this.checked?'開啟':'關閉';
-  document.getElementById('diagFadeBody').classList.toggle('open',this.checked);
-  render();
+  dFadeOn=this.checked;document.getElementById('diagFadeLabel').textContent=this.checked?'開啟':'關閉';
+  document.getElementById('diagFadeBody').classList.toggle('open',this.checked);render();
 });
-document.getElementById('dFadeSlider').addEventListener('input',function(){
-  diagFadePct=+this.value;document.getElementById('dFadeOut').textContent=this.value+'%';render();
-});
-document.getElementById('dFeatherSlider').addEventListener('input',function(){
-  diagFePct=+this.value;document.getElementById('dFeatherOut').textContent=this.value+'%';render();
-});
+document.getElementById('dFadeSlider').addEventListener('input',function(){dFadePct=+this.value;document.getElementById('dFadeOut').textContent=this.value+'%';render();});
+document.getElementById('dFeatherSlider').addEventListener('input',function(){dFeatherPct=+this.value;document.getElementById('dFeatherOut').textContent=this.value+'%';render();});
 
-// ═══════════════════════════════════════════════════════════════════════════
-// Drag mode: 'img' = move image/zoom,  'line' = move diagonal cut line
-// ═══════════════════════════════════════════════════════════════════════════
-let dragMode = 'img'; // 'img' | 'line'
+// ════════════════════════════════════════════════════════════════════════
+// BLINDS TAB CONTROLS
+// ════════════════════════════════════════════════════════════════════════
+document.getElementById('blindsCountSlider').addEventListener('input',function(){blindsCount=+this.value;document.getElementById('blindsCountOut').textContent=this.value;updateBlindsPreview();render();});
+document.getElementById('blindsWidthSlider').addEventListener('input',function(){blindsWidth=+this.value;document.getElementById('blindsWidthOut').textContent=this.value+'%';updateBlindsPreview();render();});
+document.getElementById('blindsAngleSlider').addEventListener('input',function(){blindsAngle=+this.value;document.getElementById('blindsAngleOut').textContent=this.value+'°';updateBlindsPreview();render();});
+document.getElementById('blindsFeatherSlider').addEventListener('input',function(){blindsFeather=+this.value;document.getElementById('blindsFeatherOut').textContent=this.value+'%';render();});
 
-const dragModeBar   = document.getElementById('dragModeBar');
-const dmImgBtn      = document.getElementById('dmImg');
-const dmLineBtn     = document.getElementById('dmLine');
-const canvasHintImg = document.getElementById('canvasHintImg');
-const canvasHintDiag= document.getElementById('canvasHintDiag');
-
-function setDragMode(m) {
-  dragMode = m;
-  dmImgBtn.classList.toggle('active', m==='img');
-  dmLineBtn.classList.toggle('active', m==='line');
-  canvas.style.cursor = m==='line' ? 'crosshair' : 'move';
-  canvasHintImg.style.display  = m==='img'  ? '' : 'none';
-  canvasHintDiag.style.display = m==='line' ? '' : 'none';
-}
-dmImgBtn.addEventListener('click',  ()=>setDragMode('img'));
-dmLineBtn.addEventListener('click', ()=>setDragMode('line'));
-
-// Show/hide the bar and sync cursor when switching tabs
-function updateDragBar() {
-  const isDiag = activeTab === 'diagonal';
-  dragModeBar.classList.toggle('visible', isDiag);
-  if (!isDiag) {
-    setDragMode('img'); // reset to img when leaving diagonal tab
-    canvas.style.cursor = 'move';
-    canvasHintImg.style.display  = '';
-    canvasHintDiag.style.display = 'none';
-  }
-}
-
-// ── Move diagonal line: project drag delta onto line normal ───────────────
-// diagPos (0–100) represents how far along the canvas diagonal the cut is.
-// To convert a canvas-pixel drag (dx,dy) into a Δpos:
-//   The cut line normal direction = (-sin(rad), cos(rad))
-//   Project drag onto normal, normalise by canvas diagonal length → Δpos %
-function moveDiagLine(dxPx, dyPx) {
-  const rad = diagAngle * Math.PI / 180;
-  const nx = -Math.sin(rad), ny = Math.cos(rad);
-  const diag = Math.sqrt(CS * CS + CS * CS);
-  // projection of (dx,dy) onto normal, as fraction of diagonal
-  const delta = (dxPx * nx + dyPx * ny) / diag * 100;
-  diagPos = Math.max(5, Math.min(95, diagPos + delta));
-  document.getElementById('posSlider').value = Math.round(diagPos);
-  updateDiagPreview();
+// ════════════════════════════════════════════════════════════════════════
+// DRAG MODE
+// ════════════════════════════════════════════════════════════════════════
+function setDragMode(m){
+  dragMode=m;
+  document.getElementById('dmImg').classList.toggle('active',m==='img');
+  document.getElementById('dmShape').classList.toggle('active',m==='shape');
+  document.getElementById('dmLine').classList.toggle('active',m==='line');
+  canvas.style.cursor=(m==='line'||m==='shape')?'crosshair':'move';
+  document.getElementById('chImg').style.display=m==='img'?'':'none';
+  document.getElementById('chDiag').style.display=m==='line'?'':'none';
   render();
 }
+document.getElementById('dmImg').addEventListener('click',()=>setDragMode('img'));
+document.getElementById('dmShape').addEventListener('click',()=>setDragMode('shape'));
+document.getElementById('dmLine').addEventListener('click',()=>setDragMode('line'));
 
-// ── Render line overlay on canvas (handle dot + dashed line) ─────────────
-function drawLineHandle() {
-  if (activeTab !== 'diagonal') return;
-  // Dashed cut line
-  const rad = diagAngle * Math.PI / 180;
-  const cx = CS * diagPos / 100, cy = CS * diagPos / 100;
-  const T = CS * 1.5;
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(cx - T*Math.cos(rad), cy - T*Math.sin(rad));
-  ctx.lineTo(cx + T*Math.cos(rad), cy + T*Math.sin(rad));
-  ctx.strokeStyle = dragMode==='line' ? 'rgba(255,124,71,.9)' : 'rgba(255,124,71,.45)';
-  ctx.lineWidth = dragMode==='line' ? 2.5 : 1.5;
-  ctx.setLineDash([8, 5]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  // Handle dot at cut anchor
-  ctx.beginPath();
-  ctx.arc(cx, cy, dragMode==='line' ? 9 : 7, 0, Math.PI*2);
-  ctx.fillStyle = dragMode==='line' ? 'rgba(255,124,71,1)' : 'rgba(255,124,71,.7)';
-  ctx.fill();
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-}
-
-// Extend render to draw the handle overlay
-function render() {
-  if (!img) return;
-  renderToCtx(ctx, CS);
-  drawLineHandle();
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Unified pointer state
-// ═══════════════════════════════════════════════════════════════════════════
-let isDragging=false, lastX=0, lastY=0;
-let pinching=false, pinchStartDist=0, pinchStartScale=1;
-let pinchMidX=0, pinchMidY=0, pinchStartOffX=0, pinchStartOffY=0;
+// ════════════════════════════════════════════════════════════════════════
+// TOUCH & MOUSE INTERACTION
+// ════════════════════════════════════════════════════════════════════════
+let isDragging=false,lastX=0,lastY=0;
+let pinching=false,pinchStartDist=0,pinchStartScale=1;
+let pinchMidX=0,pinchMidY=0,pinchStartOffX=0,pinchStartOffY=0;
 
 function touchDist(a,b){return Math.sqrt((a.clientX-b.clientX)**2+(a.clientY-b.clientY)**2);}
+function canvasRatio(){return CS/canvas.getBoundingClientRect().width;}
 
-function getCanvasRatio() {
-  return CS / canvas.getBoundingClientRect().width;
-}
-
-// Apply a single-pointer drag delta
-function applyDrag(dxClient, dyClient) {
-  const ratio = getCanvasRatio();
-  const dxPx = dxClient * ratio;
-  const dyPx = dyClient * ratio;
-  if (dragMode === 'line' && activeTab === 'diagonal') {
-    moveDiagLine(dxPx, dyPx);
+function applyDrag(dxC,dyC){
+  const r=canvasRatio();
+  const dx=dxC*r,dy=dyC*r;
+  if(dragMode==='line'&&activeTab==='diagonal'){
+    diagAnchorX=Math.max(-CS*.4,Math.min(CS*1.4,diagAnchorX+dx));
+    diagAnchorY=Math.max(-CS*.4,Math.min(CS*1.4,diagAnchorY+dy));
+    updateDiagPreview();render();
+  } else if(dragMode==='shape'&&activeTab==='shapes'){
+    shapeOffX+=dx;shapeOffY+=dy;render();
   } else {
-    offX += dxPx; offY += dyPx;
-    syncScale(); render();
+    offX+=dx;offY+=dy;
+    const p=Math.round(scale*100);
+    document.getElementById('scaleSlider').value=Math.min(300,Math.max(10,p));
+    document.getElementById('scaleOut').textContent=p+'%';
+    render();
   }
 }
 
-// ── Touch ─────────────────────────────────────────────────────────────────
-canvas.addEventListener('touchstart', e => {
+canvas.addEventListener('touchstart',e=>{
   e.preventDefault();
-  if (e.touches.length === 1) {
-    pinching = false; isDragging = true;
-    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
-  } else if (e.touches.length === 2) {
-    isDragging = false; pinching = true;
-    pinchStartDist = touchDist(e.touches[0], e.touches[1]);
-    pinchStartScale = scale; pinchStartOffX = offX; pinchStartOffY = offY;
-    pinchMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-    pinchMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+  if(e.touches.length===1){pinching=false;isDragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;}
+  else if(e.touches.length===2){
+    isDragging=false;pinching=true;
+    pinchStartDist=touchDist(e.touches[0],e.touches[1]);pinchStartScale=scale;
+    pinchStartOffX=offX;pinchStartOffY=offY;
+    pinchMidX=(e.touches[0].clientX+e.touches[1].clientX)/2;
+    pinchMidY=(e.touches[0].clientY+e.touches[1].clientY)/2;
   }
-}, {passive:false});
+},{passive:false});
 
-canvas.addEventListener('touchmove', e => {
+canvas.addEventListener('touchmove',e=>{
   e.preventDefault();
-  const rect = canvas.getBoundingClientRect();
-  const ratio = CS / rect.width;
-  if (e.touches.length === 1 && isDragging && !pinching) {
-    const dx = e.touches[0].clientX - lastX;
-    const dy = e.touches[0].clientY - lastY;
-    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
-    applyDrag(dx, dy);
-  } else if (e.touches.length === 2 && pinching) {
-    // Pinch-zoom always moves image regardless of dragMode
-    const dist = touchDist(e.touches[0], e.touches[1]);
-    const ns = Math.max(.1, Math.min(3, pinchStartScale * (dist / pinchStartDist)));
-    const midCx = (pinchMidX - rect.left) * ratio;
-    const midCy = (pinchMidY - rect.top)  * ratio;
-    const ax = midCx - CS/2 - pinchStartOffX;
-    const ay = midCy - CS/2 - pinchStartOffY;
-    offX = pinchStartOffX - ax * ((ns - pinchStartScale) / pinchStartScale);
-    offY = pinchStartOffY - ay * ((ns - pinchStartScale) / pinchStartScale);
-    scale = ns; syncScale(); render();
+  const rect=canvas.getBoundingClientRect(),ratio=CS/rect.width;
+  if(e.touches.length===1&&isDragging&&!pinching){
+    applyDrag(e.touches[0].clientX-lastX,e.touches[0].clientY-lastY);
+    lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;
+  } else if(e.touches.length===2&&pinching){
+    const dist=touchDist(e.touches[0],e.touches[1]);
+    const ns=Math.max(.1,Math.min(3,pinchStartScale*(dist/pinchStartDist)));
+    const midCx=(pinchMidX-rect.left)*ratio,midCy=(pinchMidY-rect.top)*ratio;
+    const ax=midCx-CS/2-pinchStartOffX,ay=midCy-CS/2-pinchStartOffY;
+    offX=pinchStartOffX-ax*((ns-pinchStartScale)/pinchStartScale);
+    offY=pinchStartOffY-ay*((ns-pinchStartScale)/pinchStartScale);
+    scale=ns;
+    document.getElementById('scaleSlider').value=Math.min(300,Math.max(10,Math.round(ns*100)));
+    document.getElementById('scaleOut').textContent=Math.round(ns*100)+'%';
+    render();
   }
-}, {passive:false});
+},{passive:false});
 
-canvas.addEventListener('touchend', e => {
-  if (e.touches.length === 0) { isDragging = false; pinching = false; }
-  else if (e.touches.length === 1) {
-    pinching = false; isDragging = true;
-    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
-  }
-}, {passive:false});
+canvas.addEventListener('touchend',e=>{
+  if(e.touches.length===0){isDragging=false;pinching=false;}
+  else if(e.touches.length===1){pinching=false;isDragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;}
+},{passive:false});
 
-// ── Mouse / stylus ────────────────────────────────────────────────────────
-canvas.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'touch') return;
-  isDragging = true; lastX = e.clientX; lastY = e.clientY;
-  canvas.setPointerCapture(e.pointerId);
+canvas.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch')return;
+  isDragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);
 });
-canvas.addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch' || !isDragging) return;
-  applyDrag(e.clientX - lastX, e.clientY - lastY);
-  lastX = e.clientX; lastY = e.clientY;
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'||!isDragging)return;
+  applyDrag(e.clientX-lastX,e.clientY-lastY);lastX=e.clientX;lastY=e.clientY;
 });
-canvas.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') isDragging = false; });
-
-canvas.addEventListener('wheel', e => {
+canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')isDragging=false;});
+canvas.addEventListener('wheel',e=>{
   e.preventDefault();
-  scale = Math.max(.1, Math.min(3, scale + (e.deltaY < 0 ? .06 : -.06)));
-  syncScale(); render();
-}, {passive:false});
+  scale=Math.max(.1,Math.min(3,scale+(e.deltaY<0?.06:-.06)));
+  document.getElementById('scaleSlider').value=Math.min(300,Math.max(10,Math.round(scale*100)));
+  document.getElementById('scaleOut').textContent=Math.round(scale*100)+'%';
+  render();
+},{passive:false});
 
-// ── Sliders ───────────────────────────────────────────────────────────────
-function syncScale() {
-  const p = Math.round(scale * 100);
-  document.getElementById('scaleSlider').value = Math.min(300, Math.max(10, p));
-  document.getElementById('scaleOut').textContent = p + '%';
-}
-document.getElementById('scaleSlider').addEventListener('input', function() {
-  scale = this.value / 100;
-  document.getElementById('scaleOut').textContent = this.value + '%';
+// ════════════════════════════════════════════════════════════════════════
+// SLIDERS (scale, reset, bg, format)
+// ════════════════════════════════════════════════════════════════════════
+document.getElementById('scaleSlider').addEventListener('input',function(){
+  scale=this.value/100;document.getElementById('scaleOut').textContent=this.value+'%';render();
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  scale=1;offX=0;offY=0;shapeOffX=0;shapeOffY=0;shapeSz=1;
+  diagAnchorX=CS/2;diagAnchorY=CS/2;
+  document.getElementById('scaleSlider').value=100;document.getElementById('scaleOut').textContent='100%';
+  document.getElementById('shapeSzSlider').value=100;document.getElementById('shapeSzOut').textContent='100%';
   render();
 });
-document.getElementById('resetBtn').addEventListener('click', () => {
-  scale = 1; offX = 0; offY = 0;
-  document.getElementById('scaleSlider').value = 100;
-  document.getElementById('scaleOut').textContent = '100%';
-  render();
-});
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Background
-// ═══════════════════════════════════════════════════════════════════════════
 document.querySelectorAll('.color-swatch').forEach(sw=>{
   sw.addEventListener('click',()=>{
     document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('active'));
@@ -888,77 +1020,39 @@ document.querySelectorAll('.color-swatch').forEach(sw=>{
 });
 document.getElementById('customColorBtn').addEventListener('click',()=>document.getElementById('bgColorPicker').click());
 document.getElementById('bgColorPicker').addEventListener('input',function(){
-  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('active'));
-  bgColor=this.value;render();
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('active'));bgColor=this.value;render();
 });
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Format
-// ═══════════════════════════════════════════════════════════════════════════
 document.querySelectorAll('.fmt-btn[data-fmt]').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    document.querySelectorAll('.fmt-btn[data-fmt]').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');fmt=btn.dataset.fmt;
+    document.querySelectorAll('.fmt-btn[data-fmt]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');fmt=btn.dataset.fmt;
   });
 });
 
-// ═══════════════════════════════════════════════════════════════════════════
-// Download — show modal with preview image instead of triggering download
-// (Claude's browser environment blocks anchor-click downloads)
-// ═══════════════════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════════════════════
+// DOWNLOAD
+// ════════════════════════════════════════════════════════════════════════
 document.getElementById('dlBtn').addEventListener('click',()=>{
   if(!img)return;
-  const OUT = 800; // higher resolution output
-  offscreen.width = offscreen.height = OUT;
-  oCtx.clearRect(0,0,OUT,OUT);
-
-  // If bg needed or JPEG (no transparency)
-  if(bgColor!=='transparent' || fmt==='jpeg'){
-    oCtx.save();
-    if(activeTab==='diagonal') buildDiagPath(oCtx,OUT,OUT,diagAngle,diagPos,diagKeepAbove);
-    else buildShapePath(oCtx,currentShape,0,0,OUT,OUT);
-    oCtx.clip();
-    oCtx.fillStyle=bgColor==='transparent'?'#ffffff':bgColor;
-    oCtx.fillRect(0,0,OUT,OUT);
-    oCtx.restore();
-  }
-
-  // Draw image + fade inside clip
-  oCtx.save();
-  if(activeTab==='diagonal') buildDiagPath(oCtx,OUT,OUT,diagAngle,diagPos,diagKeepAbove);
-  else buildShapePath(oCtx,currentShape,0,0,OUT,OUT);
-  oCtx.clip();
-  const r=OUT/CS;
-  const iw=img.width*scale*r, ih=img.height*scale*r;
-  oCtx.drawImage(img,(OUT-iw)/2+offX*r,(OUT-ih)/2+offY*r,iw,ih);
-  if(activeTab==='shapes' && shapeFadeEnabled)
-    applyShapeFade(oCtx,OUT,OUT,shapeFadeDir,shapeFadePct,shapeFePct);
-  if(activeTab==='diagonal' && diagFadeEnabled)
-    applyDiagFade(oCtx,OUT,OUT,diagAngle,diagPos,diagKeepAbove,diagFadePct,diagFePct);
-  oCtx.restore();
-
+  const OUT=800;ofc.width=ofc.height=OUT;
+  const savedBg=bgColor;
+  if(fmt==='jpeg'&&bgColor==='transparent')bgColor='#ffffff';
+  // Temporarily scale render to OUT
+  const savedCS_ref=CS; // CS is const, we pass W=OUT
+  ofx.clearRect(0,0,OUT,OUT);
+  renderToCtx(ofx,OUT);
+  bgColor=savedBg;
   const mime=fmt==='jpeg'?'image/jpeg':fmt==='webp'?'image/webp':'image/png';
-  const dataUrl=offscreen.toDataURL(mime,.95);
-
-  // Show modal
+  const dataUrl=ofc.toDataURL(mime,.95);
   document.getElementById('dlPreviewImg').src=dataUrl;
-  // Try standard download anyway (works on real browser)
-  try{
-    const a=document.createElement('a');
-    a.href=dataUrl;a.download='cropped.'+fmt;
-    document.body.appendChild(a);a.click();document.body.removeChild(a);
-  }catch(e){}
+  try{const a=document.createElement('a');a.href=dataUrl;a.download='cropped.'+fmt;document.body.appendChild(a);a.click();document.body.removeChild(a);}catch(e){}
   document.getElementById('dlModal').classList.add('open');
 });
+document.getElementById('dlModalClose').addEventListener('click',()=>document.getElementById('dlModal').classList.remove('open'));
+document.getElementById('dlModal').addEventListener('click',e=>{if(e.target===document.getElementById('dlModal'))document.getElementById('dlModal').classList.remove('open');});
 
-document.getElementById('dlModalClose').addEventListener('click',()=>{
-  document.getElementById('dlModal').classList.remove('open');
-});
-// Click outside closes
-document.getElementById('dlModal').addEventListener('click',e=>{
-  if(e.target===document.getElementById('dlModal'))
-    document.getElementById('dlModal').classList.remove('open');
-});
+// Init previews
+updateDiagPreview();
+updateBlindsPreview();
 </script>
 </body>
 </html>
